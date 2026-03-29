@@ -962,6 +962,71 @@ async def add_bom_item(
 
 
 @mcp.tool()
+async def update_bom_item(
+    bom_item_id: int,
+    description: str | None = None,
+    quantity_needed: int | None = None,
+    inventory_item: int | None = None,
+    unlink: bool = False,
+    status: str | None = None,
+    notes: str | None = None,
+) -> str:
+    """Update an existing BOM line item.
+
+    Args:
+        bom_item_id: The ID of the BOM item to update.
+        description: New description.
+        quantity_needed: New quantity needed.
+        inventory_item: ID of an inventory item to link (auto-sets status to 'linked' and reserves stock).
+        unlink: Set to true to unlink the current inventory item (sets inventory_item to null and status to 'unlinked').
+        status: New status — 'linked', 'unlinked', or 'needs_purchase'.
+        notes: New notes.
+    """
+    try:
+        payload: dict = {}
+        if description is not None:
+            payload["description"] = description
+        if quantity_needed is not None:
+            payload["quantity_needed"] = quantity_needed
+        if unlink:
+            payload["inventory_item"] = None
+            if status is None:
+                payload["status"] = "unlinked"
+        elif inventory_item is not None:
+            payload["inventory_item"] = inventory_item
+            if status is None:
+                payload["status"] = "linked"
+        if status is not None:
+            payload["status"] = status
+        if notes is not None:
+            payload["notes"] = notes
+
+        data = await _get_client().patch(
+            f"/api/projectbomitems/{bom_item_id}/", json=payload
+        )
+        return (
+            f"Updated BOM item #{data['id']}: {data.get('description', '?')} "
+            f"× {data.get('quantity_needed', '?')} [{data.get('status', '?')}]"
+        )
+    except Exception as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def delete_bom_item(bom_item_id: int) -> str:
+    """Delete a BOM line item from a project.
+
+    Args:
+        bom_item_id: The ID of the BOM item to delete.
+    """
+    try:
+        await _get_client().delete(f"/api/projectbomitems/{bom_item_id}/")
+        return f"Deleted BOM item #{bom_item_id}."
+    except Exception as e:
+        return _err(e)
+
+
+@mcp.tool()
 async def get_shopping_list() -> str:
     """Get the consolidated shopping list — items that need to be purchased across all active projects."""
     try:
@@ -1082,6 +1147,60 @@ async def update_file_status(
             f"— {data.get('printed_quantity', '?')}/{data.get('quantity', '?')} "
             f"[{data.get('status', '?')}]"
         )
+    except Exception as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def update_file_quantity(
+    file_id: int,
+    quantity: int,
+) -> str:
+    """Update the quantity needed for a tracker file.
+
+    Args:
+        file_id: The ID of the tracker file.
+        quantity: New quantity needed.
+    """
+    try:
+        data = await _get_client().patch(
+            f"/api/tracker-files/{file_id}/update_configuration/",
+            json={"quantity": quantity},
+        )
+        return (
+            f"Updated file #{file_id}: {data.get('filename', '?')} "
+            f"— quantity needed: {data.get('quantity', '?')}"
+        )
+    except Exception as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def delete_tracker_file(file_id: int) -> str:
+    """Delete a file from a tracker.
+
+    Args:
+        file_id: The ID of the tracker file to delete.
+    """
+    try:
+        await _get_client().delete(f"/api/tracker-files/{file_id}/")
+        return f"Deleted tracker file #{file_id}."
+    except Exception as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def list_tracker_files(tracker_id: int) -> str:
+    """List all files in a tracker with their IDs, quantities, and statuses.
+
+    Args:
+        tracker_id: The ID of the tracker.
+    """
+    try:
+        data = await _get_client().get(
+            "/api/tracker-files/", params={"tracker": tracker_id}
+        )
+        return fmt.format_tracker_file_list(data)
     except Exception as e:
         return _err(e)
 

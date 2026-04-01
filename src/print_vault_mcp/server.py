@@ -1205,6 +1205,30 @@ async def list_tracker_files(tracker_id: int) -> str:
         return _err(e)
 
 
+@mcp.tool()
+async def list_tracker_file_images(file_id: int) -> str:
+    """List all images attached to a tracker file.
+
+    Args:
+        file_id: The ID of the tracker file.
+    """
+    try:
+        data = await _get_client().get(
+            f"/api/tracker-files/{file_id}/images/"
+        )
+        if not data:
+            return f"No images for tracker file #{file_id}."
+        lines = [f"Images for tracker file #{file_id} ({len(data)} total):"]
+        for img in data:
+            caption = img.get("caption") or "(no caption)"
+            lines.append(
+                f"  #{img['id']} order={img.get('order', 0)} — {caption}"
+            )
+        return "\n".join(lines)
+    except Exception as e:
+        return _err(e)
+
+
 # ===================================================================
 # Tool Group 7: Reference Data (Brands, Locations, Part Types, Vendors)
 # ===================================================================

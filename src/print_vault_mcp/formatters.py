@@ -225,22 +225,51 @@ def format_tracker_list(trackers: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _format_file_suffix(f: dict) -> str:
+    """Build a material/color suffix like ' ABS/Primary' for a tracker file."""
+    material = f.get("material", "")
+    color = f.get("color", "")
+    if material and color:
+        return f" {material}/{color}"
+    if material:
+        return f" {material}"
+    if color:
+        return f" {color}"
+    return ""
+
+
+def _format_material_map(t: dict) -> str | None:
+    """Build a material map line from tracker-level material assignments."""
+    parts = []
+    primary = t.get("primary_material_display")
+    accent = t.get("accent_material_display")
+    if primary:
+        parts.append(f"Primary={_nested_name(primary)}")
+    if accent:
+        parts.append(f"Accent={_nested_name(accent)}")
+    return ", ".join(parts) if parts else None
+
+
 def format_tracker_detail(t: dict) -> str:
     lines = [
         f"Tracker #{t['id']}: {t.get('name', '—')}",
         f"  GitHub: {_val(t, 'github_url')}",
         f"  Created: {_val(t, 'created_date')}  |  Updated: {_val(t, 'updated_date')}",
     ]
+    mat_map = _format_material_map(t)
+    if mat_map:
+        lines.append(f"  Materials: {mat_map}")
     files = t.get("files", [])
     if files:
         total = len(files)
         printed = sum(1 for f in files if f.get("status") == "printed")
         lines.append(f"  Progress: {printed}/{total} files printed")
         for f in files[:20]:  # Cap at 20 to avoid massive output
+            suffix = _format_file_suffix(f)
             lines.append(
                 f"    [{f.get('id')}] {f.get('filename', '?')} "
                 f"— {f.get('printed_quantity', 0)}/{f.get('quantity', 1)} "
-                f"[{f.get('status', '?')}]"
+                f"[{f.get('status', '?')}]{suffix}"
             )
         if total > 20:
             lines.append(f"    ... and {total - 20} more files")
@@ -252,10 +281,11 @@ def format_tracker_file_list(files: list[dict]) -> str:
         return "No tracker files found."
     lines = [f"Found {len(files)} file(s):\n"]
     for f in files:
+        suffix = _format_file_suffix(f)
         lines.append(
             f"  [{f.get('id')}] {f.get('filename', '?')} "
             f"— {f.get('printed_quantity', 0)}/{f.get('quantity', 1)} "
-            f"[{f.get('status', '?')}]"
+            f"[{f.get('status', '?')}]{suffix}"
         )
     return "\n".join(lines)
 

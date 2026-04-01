@@ -67,7 +67,7 @@ claude mcp add print-vault \
 
 ## Tools
 
-46 tools organized across 7 groups:
+47 tools organized across 7 groups:
 
 ### Dashboard & System
 
@@ -139,6 +139,7 @@ claude mcp add print-vault \
 | `update_file_quantity` | Update quantity needed for a tracker file |
 | `delete_tracker_file` | Remove a file from a tracker |
 | `list_tracker_files` | List all files in a tracker with IDs (uncapped) |
+| `list_tracker_file_images` | List images attached to a tracker file |
 
 ### Reference Data
 

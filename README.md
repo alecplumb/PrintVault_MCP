@@ -67,7 +67,7 @@ claude mcp add print-vault \
 
 ## Tools
 
-40 tools organized across 7 groups:
+46 tools organized across 7 groups:
 
 ### Dashboard & System
 
@@ -123,6 +123,8 @@ claude mcp add print-vault \
 | `create_project` | Create a new project |
 | `update_project` | Update project fields |
 | `add_bom_item` | Add a BOM line item (auto-reserves linked inventory) |
+| `update_bom_item` | Update an existing BOM item (description, quantity, link/unlink inventory) |
+| `delete_bom_item` | Delete a BOM line item |
 | `get_shopping_list` | Consolidated buy list across all active projects |
 | `link_printer_to_project` | Associate a printer with a project |
 
@@ -134,6 +136,9 @@ claude mcp add print-vault \
 | `get_tracker` | Full tracker detail with file list and progress |
 | `create_tracker_from_github` | Crawl a GitHub repo for printable files |
 | `update_file_status` | Update print status of a tracker file |
+| `update_file_quantity` | Update quantity needed for a tracker file |
+| `delete_tracker_file` | Remove a file from a tracker |
+| `list_tracker_files` | List all files in a tracker with IDs (uncapped) |
 
 ### Reference Data
 

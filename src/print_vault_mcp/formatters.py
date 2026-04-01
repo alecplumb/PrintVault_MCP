@@ -182,8 +182,8 @@ def format_project_detail(p: dict) -> str:
         lines.append(f"  BOM Items ({len(bom)}):")
         for b in bom:
             lines.append(
-                f"    - {b.get('description', '?')} × {b.get('quantity_needed', '?')} "
-                f"[{b.get('status', '?')}]"
+                f"    [{b.get('id', '?')}] {b.get('description', '?')} "
+                f"× {b.get('quantity_needed', '?')} [{b.get('status', '?')}]"
             )
 
     printers = p.get("associated_printers", [])
@@ -244,6 +244,19 @@ def format_tracker_detail(t: dict) -> str:
             )
         if total > 20:
             lines.append(f"    ... and {total - 20} more files")
+    return "\n".join(lines)
+
+
+def format_tracker_file_list(files: list[dict]) -> str:
+    if not files:
+        return "No tracker files found."
+    lines = [f"Found {len(files)} file(s):\n"]
+    for f in files:
+        lines.append(
+            f"  [{f.get('id')}] {f.get('filename', '?')} "
+            f"— {f.get('printed_quantity', 0)}/{f.get('quantity', 1)} "
+            f"[{f.get('status', '?')}]"
+        )
     return "\n".join(lines)
 
 
